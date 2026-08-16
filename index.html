@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Codebase Explorer — وكيل فهم المشاريع البرمجية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg-panel: #12151b;
+    --bg-panel-hover: #171b23;
+    --border: #232833;
+    --border-bright: #2e3542;
+    --text: #dde2ea;
+    --text-dim: #7b8496;
+    --accent: #5eead4;
+    --accent-dim: #2d5a52;
+    --amber: #f5c26b;
+    --coral: #f5876b;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-attachment: fixed;
+    color: var(--text);
+    margin: 0;
+    padding: 32px 20px;
+    line-height: 1.7;
+  }
+
+  .container { max-width: 880px; margin: 0 auto; }
+
+  .hero {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-eyebrow::before { content: "›_"; }
+  h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .subtitle { color: var(--text-dim); font-size: 15px; max-width: 640px; }
+
+  .upload-zone {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-zone::before {
+    content: "";
+    position: absolute;
+    top: 0; right: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.6;
+  }
+  .upload-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .upload-zone label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #06201b;
+    padding: 11px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--sans);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .upload-zone label:hover { transform: translateY(-1px); box-shadow: 0 4px 16px -4px rgba(94,234,212,0.4); }
+  .upload-zone label.secondary { background: var(--bg-panel-hover); color: var(--text); border: 1px solid var(--border-bright); }
+  .upload-zone input[type="file"] { display: none; }
+  .upload-hint { font-size: 12px; color: var(--text-dim); margin-top: 14px; font-family: var(--mono); }
+
+  .file-summary {
+    background: var(--bg-panel);
+    border: 1px solid var(--accent-dim);
+    border-radius: 8px;
+    padding: 12px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--accent);
+    display: none;
+  }
+  .file-summary.visible { display: flex; align-items: center; gap: 8px; }
+  .file-summary::before { content: "✓"; }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: none;
+    color: var(--text-dim);
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--sans);
+    cursor: pointer;
+    opacity: 0.55;
+    transition: color 0.15s ease, opacity 0.15s ease;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); opacity: 1; font-weight: 700; }
+  .tab-btn:hover:not(.active) { color: var(--text); opacity: 0.85; }
+
+  .question-box label {
+    font-size: 13px;
+    color: var(--text-dim);
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+  }
+  .question-box textarea {
+    width: 100%;
+    height: 90px;
+    background: var(--bg-panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    resize: vertical;
+    font-family: var(--sans);
+    margin-bottom: 14px;
+    transition: border-color 0.15s ease;
+  }
+  .question-box textarea:focus { outline: none; border-color: var(--accent-dim); }
+
+  button.primary-btn {
+    background: var(--accent);
+    color: #06201b;
+    border: none;
+    padding: 13px 28px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  button.primary-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 16px -4px rgba(94,234,212,0.4); }
+  button.primary-btn:disabled { background: var(--border-bright); color: var(--text-dim); cursor: not-allowed; }
+
+  .status-bar {
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--text-dim);
+    margin: 18px 0;
+    padding: 11px 16px;
+    background: var(--bg-panel);
+    border-radius: 8px;
+    border-right: 3px solid var(--border-bright);
+    display: none;
+  }
+  .status-bar.visible { display: block; }
+  .status-bar.error { color: var(--coral); border-right-color: var(--coral); background: #1f1310; }
+
+  .stats-grid { display: flex; gap: 12px; margin: 24px 0; flex-wrap: wrap; }
+  .stat-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    flex: 1;
+    min-width: 100px;
+    text-align: center;
+  }
+  .stat-card .num { font-family: var(--mono); font-size: 26px; font-weight: 700; color: var(--accent); }
+  .stat-card .label { font-size: 11px; color: var(--text-dim); margin-top: 6px; }
+
+  .explanation-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-top: 20px;
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.85;
+  }
+
+  .item-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-right: 3px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .item-card.accent { border-right-color: var(--accent); }
+  .item-card.amber { border-right-color: var(--amber); }
+  .item-card .path { font-family: var(--mono); direction: ltr; text-align: left; }
+  .item-card .meta { color: var(--text-dim); font-size: 12px; }
+  .item-card .meta.accent-text { color: var(--accent); font-weight: 600; }
+  .item-card .meta.amber-text { color: var(--amber); font-weight: 600; }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 28px 0 12px;
+    font-family: var(--mono);
+    color: var(--text-dim);
+    letter-spacing: 0.03em;
+  }
+
+  ::selection { background: var(--accent-dim); color: var(--text); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div class="hero-eyebrow">CODEBASE EXPLORER</div>
+    <h1>وكيل يفهم مشروعك البرمجي</h1>
+    <p class="subtitle">يفهرس مشروعك، يحلل العلاقات، يحدد أسباب الأخطاء، ويخطط للميزات الجديدة</p>
+  </div>
+
+  <div class="upload-zone">
+    <div class="upload-buttons">
+      <label for="filesInput">اختاري ملف أو أكثر</label>
+      <label for="folderInput" class="secondary">اختاري مجلد المشروع</label>
+    </div>
+    <input type="file" id="folderInput" webkitdirectory directory multiple onchange="handleFilesUpload(event)" />
+    <input type="file" id="filesInput" multiple accept=".js,.jsx,.ts,.tsx,.py,.java,.json,.md" onchange="handleFilesUpload(event)" />
+    <div class="upload-hint">// نتجاهل node_modules والصور تلقائيًا</div>
+  </div>
+
+  <div id="fileSummary" class="file-summary"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('explorer')" id="tabExplorer">🔍 Explorer</button>
+    <button class="tab-btn" onclick="switchTab('bugdetective')" id="tabBugDetective">🐛 Bug Detective</button>
+    <button class="tab-btn" onclick="switchTab('featureplanner')" id="tabFeaturePlanner">🧩 Feature Planner</button>
+  </div>
+
+  <div id="explorerPanel" class="tab-panel">
+    <div class="question-box">
+      <label>اسألي سؤال محدد (اختياري — اتركيه فاضي لنظرة عامة شاملة)</label>
+      <textarea id="userQuestion" placeholder="مثال: كيف تتم عملية تسجيل الدخول؟"></textarea>
+    </div>
+    <button class="primary-btn" id="analyzeBtn" onclick="runAnalysis()" disabled>حللي المشروع</button>
+  </div>
+
+  <div id="bugDetectivePanel" class="tab-panel" style="display:none;">
+    <div class="question-box">
+      <label>الصقي رسالة الخطأ كاملة</label>
+      <textarea id="errorInput" placeholder="مثال: TypeError: Cannot read property 'length' of undefined"></textarea>
+    </div>
+    <button class="primary-btn" id="bugAnalyzeBtn" onclick="runBugAnalysis()" disabled>حللي الخطأ</button>
+  </div>
+
+  <div id="featurePlannerPanel" class="tab-panel" style="display:none;">
+    <div class="question-box">
+      <label>وصفي الميزة اللي تبين تضيفينها</label>
+      <textarea id="featureInput" placeholder="مثال: أبغى أضيف نظام تسجيل دخول بجوجل"></textarea>
+    </div>
+    <button class="primary-btn" id="featurePlanBtn" onclick="runFeaturePlanning()" disabled>خططي للميزة</button>
+  </div>
+
+  <div id="statusBar" class="status-bar"></div>
+  <div id="results"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="fileIndexer.js"></script>
+<script src="relationshipAnalyzer.js"></script>
+<script src="bugLocator.js"></script>
+<script src="featurePlanner.js"></script>
+<script src="explainerAgent.js"></script>
+<script>
+  let uploadedFiles = [];
+  let currentFileIndex = null;
+
+  function switchTab(tabName) {
+    document.getElementById('explorerPanel').style.display = tabName === 'explorer' ? 'block' : 'none';
+    document.getElementById('bugDetectivePanel').style.display = tabName === 'bugdetective' ? 'block' : 'none';
+    document.getElementById('featurePlannerPanel').style.display = tabName === 'featureplanner' ? 'block' : 'none';
+    document.getElementById('tabExplorer').classList.toggle('active', tabName === 'explorer');
+    document.getElementById('tabBugDetective').classList.toggle('active', tabName === 'bugdetective');
+    document.getElementById('tabFeaturePlanner').classList.toggle('active', tabName === 'featureplanner');
+    document.getElementById('results').innerHTML = '';
+    document.getElementById('statusBar').className = 'status-bar';
+  }
+
+  function handleFilesUpload(event) {
+    const fileList = event.target.files;
+    if (!fileList || fileList.length === 0) return;
+
+    const readPromises = [];
+    uploadedFiles = [];
+    currentFileIndex = null;
+
+    for (const file of fileList) {
+      if (file.size > 500000) continue;
+
+      const promise = file.text().then((content) => {
+        uploadedFiles.push({ path: file.webkitRelativePath || file.name, content });
+      }).catch(() => {});
+      readPromises.push(promise);
+    }
+
+    Promise.all(readPromises).then(() => {
+      const summary = document.getElementById('fileSummary');
+      summary.textContent = `تم رفع ${uploadedFiles.length} ملف بنجاح`;
+      summary.className = 'file-summary visible';
+      document.getElementById('analyzeBtn').disabled = false;
+      document.getElementById('bugAnalyzeBtn').disabled = false;
+      document.getElementById('featurePlanBtn').disabled = false;
+    });
+  }
+
+  async function runAnalysis() {
+    const btn = document.getElementById('analyzeBtn');
+    const question = document.getElementById('userQuestion').value.trim();
+
+    if (uploadedFiles.length === 0) { showStatus('ارفعي المشروع أول', true); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'جاري التحليل...';
+    showStatus('جاري فهرسة الملفات وتحليل العلاقات...', false);
+    document.getElementById('results').innerHTML = '';
+
+    try {
+      const fileIndex = buildFileIndex(uploadedFiles);
+      currentFileIndex = fileIndex;
+
+      if (fileIndex.files.length === 0) {
+        showStatus('ما لقينا ملفات كود صالحة للتحليل', true);
+        return;
+      }
+
+      const relationshipMap = buildRelationshipMap(fileIndex.files);
+      renderStats(fileIndex, relationshipMap);
+
+      showStatus('جاري توليد الشرح عبر Gemini...', false);
+      const explanation = await explainCodebase(fileIndex, relationshipMap, question);
+      renderExplanation(explanation);
+      showStatus('تم التحليل بنجاح', false);
+    } catch (error) {
+      showStatus('خطأ: ' + error.message, true);
+      console.error(error);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'حللي المشروع';
+    }
+  }
+
+  async function runBugAnalysis() {
+    const btn = document.getElementById('bugAnalyzeBtn');
+    const errorMessage = document.getElementById('errorInput').value.trim();
+
+    if (uploadedFiles.length === 0) { showStatus('ارفعي المشروع أول', true); return; }
+    if (!errorMessage || errorMessage.length < 10) { showStatus('الصقي رسالة الخطأ كاملة أول', true); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'جاري البحث...';
+    showStatus('جاري فهرسة الملفات والبحث عن أدلة...', false);
+    document.getElementById('results').innerHTML = '';
+
+    try {
+      if (!currentFileIndex) currentFileIndex = buildFileIndex(uploadedFiles);
+
+      const locateResult = locateSuspiciousFiles(currentFileIndex, errorMessage);
+
+      if (locateResult.candidates.length === 0) {
+        showStatus('ما لقينا ملفات مرتبطة بهذا الخطأ', true);
+        return;
+      }
+
+      renderBugCandidates(locateResult);
+      showStatus('جاري تحليل السبب المحتمل عبر Gemini...', false);
+
+      const candidatesWithContent = locateResult.candidates.map((c) => {
+        const fullFile = currentFileIndex.files.find((f) => f.path === c.path);
+        return { ...c, content: fullFile.content };
+      });
+
+      const analysis = await analyzeBug(errorMessage, candidatesWithContent);
+      renderGeminiOutput(analysis, '🤖 تحليل السبب والحل المقترح');
+      showStatus('تم التحليل بنجاح', false);
+    } catch (error) {
+      showStatus('خطأ: ' + error.message, true);
+      console.error(error);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'حللي الخطأ';
+    }
+  }
+
+  async function runFeaturePlanning() {
+    const btn = document.getElementById('featurePlanBtn');
+    const featureDescription = document.getElementById('featureInput').value.trim();
+
+    if (uploadedFiles.length === 0) { showStatus('ارفعي المشروع أول', true); return; }
+    if (!featureDescription || featureDescription.length < 5) { showStatus('وصفي الميزة اللي تبينها أول', true); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'جاري التخطيط...';
+    showStatus('جاري البحث عن ملفات ذات صلة...', false);
+    document.getElementById('results').innerHTML = '';
+
+    try {
+      if (!currentFileIndex) currentFileIndex = buildFileIndex(uploadedFiles);
+
+      const plannerResult = planFeature(currentFileIndex, featureDescription);
+
+      if (plannerResult.relevantFiles.length === 0 && plannerResult.message) {
+        showStatus(plannerResult.message, true);
+        return;
+      }
+
+      renderFeatureFiles(plannerResult);
+      showStatus('جاري بناء خطة التنفيذ عبر Gemini...', false);
+
+      const plan = await planFeatureImplementation(featureDescription, plannerResult, currentFileIndex);
+      renderGeminiOutput(plan, '🤖 خطة التنفيذ المقترحة');
+      showStatus('تم بناء الخطة بنجاح', false);
+    } catch (error) {
+      showStatus('خطأ: ' + error.message, true);
+      console.error(error);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'خططي للميزة';
+    }
+  }
+
+  function showStatus(message, isError) {
+    const statusBar = document.getElementById('statusBar');
+    statusBar.textContent = message;
+    statusBar.className = 'status-bar visible' + (isError ? ' error' : '');
+  }
+
+  function renderStats(fileIndex, relationshipMap) {
+    const resultsDiv = document.getElementById('results');
+    let html = `<div class="stats-grid">
+      <div class="stat-card"><div class="num">${fileIndex.stats.totalFiles}</div><div class="label">ملف</div></div>
+      <div class="stat-card"><div class="num">${fileIndex.stats.totalLines}</div><div class="label">سطر كود</div></div>
+      <div class="stat-card"><div class="num">${relationshipMap.totalConnections}</div><div class="label">علاقة اعتماد</div></div>
+    </div>`;
+
+    if (relationshipMap.centralFiles.length > 0) {
+      html += `<div class="section-title">// الملفات الأكثر مركزية</div>`;
+      html += relationshipMap.centralFiles.map(f => `
+        <div class="item-card accent">
+          <span class="path">${escapeHtml(f.path)}</span>
+          <span class="meta accent-text">${f.dependentsCount} ملف يعتمد عليه</span>
+        </div>`).join('');
+    }
+
+    if (relationshipMap.inheritance && relationshipMap.inheritance.baseClasses.length > 0) {
+      html += `<div class="section-title">// الكلاسات الأساسية (Base Classes)</div>`;
+      html += relationshipMap.inheritance.baseClasses.map(c => `
+        <div class="item-card accent">
+          <span class="path">${escapeHtml(c.className)}</span>
+          <span class="meta accent-text">يرث منه ${c.childrenCount} كلاس</span>
+        </div>`).join('');
+    }
+
+    resultsDiv.innerHTML = html;
+  }
+
+  function renderBugCandidates(locateResult) {
+    const resultsDiv = document.getElementById('results');
+    let html = `<div class="section-title">// الملفات المرشحة (${locateResult.candidates.length})</div>`;
+    html += locateResult.candidates.map(c => `
+      <div class="item-card amber">
+        <span class="path">${escapeHtml(c.path)}</span>
+        <span class="meta amber-text">${c.matchedKeywords.map(k => `${escapeHtml(k.keyword)} ×${k.count}`).join('، ')}</span>
+      </div>`).join('');
+    resultsDiv.innerHTML = html;
+  }
+
+  function renderFeatureFiles(plannerResult) {
+    const resultsDiv = document.getElementById('results');
+    let html = `<div class="section-title">// ${plannerResult.hasStrongMatch ? 'ملفات ذات صلة' : 'أقرب ملفات موجودة (لا يوجد تطابق قوي)'}</div>`;
+
+    if (plannerResult.relevantFiles.length > 0) {
+      html += plannerResult.relevantFiles.map(f => `
+        <div class="item-card amber">
+          <span class="path">${escapeHtml(f.path)}</span>
+          <span class="meta amber-text">صلة: ${f.relevanceScore} — ${escapeHtml(f.category)}</span>
+        </div>`).join('');
+    } else {
+      html += `<div style="color:var(--text-dim); font-size:13px;">ما فيه ملفات موجودة ذات صلة — الميزة تبدو جديدة كليًا على المشروع.</div>`;
+    }
+
+    resultsDiv.innerHTML = html;
+  }
+
+  function renderExplanation(text) { renderGeminiOutput(text, '🤖 شرح Codebase Explorer'); }
+
+  function renderGeminiOutput(text, title) {
+    const resultsDiv = document.getElementById('results');
+    resultsDiv.innerHTML += `<div class="section-title">${title}</div><div class="explanation-box">${escapeHtml(text)}</div>`;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+</script>
+</body>
+</html>
